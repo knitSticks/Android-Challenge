@@ -9,6 +9,7 @@ data class Movies(
 )
 
 data class MovieEntity(
+    val id: Int,
     val title: String,
     val releaseDate: String,
     val genres: List<String>,

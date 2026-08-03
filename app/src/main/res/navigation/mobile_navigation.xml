@@ -10,4 +10,13 @@
         android:name="com.podium.technicalchallenge.dashboard.DashboardDestinationKt$DashboardDestination"
         android:label="@string/title_dashboard" />
 
+    <composable
+        android:id="@+id/navigation_movie_detail"
+        android:name="com.podium.technicalchallenge.moviedetail.MovieDetailDestinationKt$MovieDetailDestination"
+        android:label="@string/title_movie_detail">
+        <argument
+            android:name="movieId"
+            app:argType="integer" />
+    </composable>
+
 </navigation>

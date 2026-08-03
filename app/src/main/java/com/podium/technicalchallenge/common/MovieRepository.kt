@@ -26,4 +26,16 @@ class MovieRepository @Inject constructor(
             data.data.movies
         }
     }
+
+    suspend fun getMovie(id: Int): MovieDetail {
+        return withContext(Dispatchers.IO) {
+            val paramObject = JSONObject()
+            paramObject.put("query", Queries.getMovieQuery(id))
+
+            val response = graphQLService.query(paramObject.toString())
+            val jsonBody = response.body()
+            val data = gson.fromJson(jsonBody, MovieDetailResponse::class.java)
+            data.data.movie
+        }
+    }
 }

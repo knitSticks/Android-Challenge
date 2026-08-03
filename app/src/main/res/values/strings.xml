@@ -6,4 +6,5 @@
     <string name="search_hint">Search by title</string>
     <string name="no_search_results">No movies match \"%1$s\"</string>
     <string name="retry">Retry</string>
+    <string name="title_movie_detail">Movie Detail</string>
 </resources>

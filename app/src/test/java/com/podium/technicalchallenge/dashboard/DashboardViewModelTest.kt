@@ -18,7 +18,7 @@ class DashboardViewModelTest {
 
     @Test
     fun `getMovies success updates state with movies`() = runTest {
-        val movies = listOf(MovieEntity("Title", "2021-01-01", listOf("Action"), 7.3))
+        val movies = listOf(MovieEntity(1, "Title", "2021-01-01", listOf("Action"), 7.3))
         Mockito.`when`(movieRepository.getMovies()).thenReturn(movies)
 
         val viewModel = DashboardViewModel(movieRepository)
@@ -58,8 +58,8 @@ class DashboardViewModelTest {
 
     @Test
     fun `onSearchQueryChanged filters movies by title case-insensitively`() = runTest {
-        val batman = MovieEntity("Batman Begins", "2005-06-15", listOf("Action"), 8.2)
-        val spiderMan = MovieEntity("Spider-Man", "2002-05-03", listOf("Action"), 7.3)
+        val batman = MovieEntity(2, "Batman Begins", "2005-06-15", listOf("Action"), 8.2)
+        val spiderMan = MovieEntity(3, "Spider-Man", "2002-05-03", listOf("Action"), 7.3)
         Mockito.`when`(movieRepository.getMovies()).thenReturn(listOf(batman, spiderMan))
 
         val viewModel = DashboardViewModel(movieRepository)
@@ -72,7 +72,7 @@ class DashboardViewModelTest {
 
     @Test
     fun `search query matching nothing yields empty movies but hasMovies stays true`() = runTest {
-        val movies = listOf(MovieEntity("Title", "2021-01-01", listOf("Action"), 7.3))
+        val movies = listOf(MovieEntity(1, "Title", "2021-01-01", listOf("Action"), 7.3))
         Mockito.`when`(movieRepository.getMovies()).thenReturn(movies)
 
         val viewModel = DashboardViewModel(movieRepository)
@@ -86,8 +86,8 @@ class DashboardViewModelTest {
     @Test
     fun `clearing search query restores full movie list`() = runTest {
         val movies = listOf(
-            MovieEntity("Batman Begins", "2005-06-15", listOf("Action"), 8.2),
-            MovieEntity("Spider-Man", "2002-05-03", listOf("Action"), 7.3)
+            MovieEntity(2, "Batman Begins", "2005-06-15", listOf("Action"), 8.2),
+            MovieEntity(3, "Spider-Man", "2002-05-03", listOf("Action"), 7.3)
         )
         Mockito.`when`(movieRepository.getMovies()).thenReturn(movies)
 
@@ -101,7 +101,7 @@ class DashboardViewModelTest {
 
     @Test
     fun `retrying getMovies after an error succeeds`() = runTest {
-        val movies = listOf(MovieEntity("Title", "2021-01-01", listOf("Action"), 7.3))
+        val movies = listOf(MovieEntity(1, "Title", "2021-01-01", listOf("Action"), 7.3))
         Mockito.`when`(movieRepository.getMovies())
             .thenThrow(RuntimeException("boom"))
             .thenReturn(movies)
@@ -116,8 +116,8 @@ class DashboardViewModelTest {
 
     @Test
     fun `refresh updates movies, preserves search query, and clears isRefreshing`() = runTest {
-        val batman = MovieEntity("Batman Begins", "2005-06-15", listOf("Action"), 8.2)
-        val newMovie = MovieEntity("New Release", "2026-01-01", listOf("Drama"), 9.0)
+        val batman = MovieEntity(2, "Batman Begins", "2005-06-15", listOf("Action"), 8.2)
+        val newMovie = MovieEntity(4, "New Release", "2026-01-01", listOf("Drama"), 9.0)
         Mockito.`when`(movieRepository.getMovies())
             .thenReturn(listOf(batman))
             .thenReturn(listOf(batman, newMovie))

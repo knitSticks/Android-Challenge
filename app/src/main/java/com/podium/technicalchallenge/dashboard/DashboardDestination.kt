@@ -1,6 +1,7 @@
 package com.podium.technicalchallenge.dashboard
 
 import androidx.annotation.Keep
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -8,6 +9,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
@@ -32,11 +34,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.os.bundleOf
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.navigation.findNavController
+import androidx.navigation.fragment.findNavController
 import com.podium.technicalchallenge.R
 import com.podium.technicalchallenge.common.AppTheme
 import com.podium.technicalchallenge.common.MovieEntity
@@ -45,8 +51,16 @@ import java.util.Locale
 @Keep
 @Composable
 fun DashboardDestination() {
+    val view = LocalView.current
     AppTheme {
-        DashboardScreen()
+        DashboardScreen(
+            onMovieClick = { movieId ->
+                view.findNavController().navigate(
+                    R.id.navigation_movie_detail,
+                    bundleOf("movieId" to movieId)
+                )
+            }
+        )
     }
 }
 
@@ -54,14 +68,18 @@ fun DashboardDestination() {
 @Composable
 fun DashboardScreen(
     modifier: Modifier = Modifier,
-    viewModel: DashboardViewModel = hiltViewModel()
+    viewModel: DashboardViewModel = hiltViewModel(),
+    onMovieClick: (Int) -> Unit = {}
 ) {
     val uiState = viewModel.uiState.collectAsState().value
 
     Scaffold(
         modifier = modifier,
         topBar = {
-            TopAppBar(title = { Text(text = stringResource(R.string.title_dashboard)) })
+            TopAppBar(
+                modifier = Modifier.statusBarsPadding(),
+                title = { Text(text = stringResource(R.string.title_dashboard)) }
+            )
         }
     ) { contentPadding ->
         when (uiState) {
@@ -91,7 +109,7 @@ fun DashboardScreen(
                             if (uiState.movies.isEmpty()) {
                                 NoSearchResultsContent(uiState.searchQuery, Modifier.weight(1f))
                             } else {
-                                MovieList(uiState.movies, Modifier.weight(1f))
+                                MovieList(uiState.movies, onMovieClick, Modifier.weight(1f))
                             }
                         }
                     }
@@ -137,19 +155,32 @@ private fun SearchField(
 }
 
 @Composable
-private fun MovieList(movies: List<MovieEntity>, modifier: Modifier = Modifier) {
+private fun MovieList(
+    movies: List<MovieEntity>,
+    onMovieClick: (Int) -> Unit,
+    modifier: Modifier = Modifier
+) {
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        items(movies) { movie -> MovieCard(movie) }
+        items(movies) { movie -> MovieCard(movie, onMovieClick) }
     }
 }
 
 @Composable
-private fun MovieCard(movie: MovieEntity, modifier: Modifier = Modifier) {
-    Card(modifier = modifier.fillMaxWidth(), elevation = 4.dp) {
+private fun MovieCard(
+    movie: MovieEntity,
+    onMovieClick: (Int) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Card(
+        modifier = modifier
+            .fillMaxWidth()
+            .clickable { onMovieClick(movie.id) },
+        elevation = 4.dp
+    ) {
         Column(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp)
