@@ -15,7 +15,15 @@ import javax.inject.Inject
 
 sealed class DashboardUiState {
     data object Loading : DashboardUiState()
-    data class Success(val movies: List<MovieEntity>) : DashboardUiState()
+
+    data class Success(val allMovies: List<MovieEntity>, val searchQuery: String = "") : DashboardUiState() {
+        val movies: List<MovieEntity>
+            get() = allMovies.filter { it.title.contains(searchQuery, ignoreCase = true) }
+
+        val hasMovies: Boolean
+            get() = allMovies.isNotEmpty()
+    }
+
     data class Error(val message: String) : DashboardUiState()
 }
 
@@ -29,6 +37,13 @@ class DashboardViewModel @Inject constructor(
 
     init {
         getMovies()
+    }
+
+    fun onSearchQueryChanged(query: String) {
+        val current = _uiState.value
+        if (current is DashboardUiState.Success) {
+            _uiState.value = current.copy(searchQuery = query)
+        }
     }
 
     fun getMovies() {

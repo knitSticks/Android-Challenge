@@ -10,17 +10,25 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.Card
 import androidx.compose.material.CircularProgressIndicator
+import androidx.compose.material.Icon
+import androidx.compose.material.IconButton
 import androidx.compose.material.MaterialTheme
+import androidx.compose.material.OutlinedTextField
 import androidx.compose.material.Scaffold
 import androidx.compose.material.Text
 import androidx.compose.material.TopAppBar
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -53,10 +61,23 @@ fun DashboardScreen(
         when (uiState) {
             is DashboardUiState.Loading -> LoadingContent(Modifier.padding(contentPadding))
             is DashboardUiState.Success -> {
-                if (uiState.movies.isEmpty()) {
+                if (!uiState.hasMovies) {
                     EmptyContent(Modifier.padding(contentPadding))
                 } else {
-                    MovieList(uiState.movies, Modifier.padding(contentPadding))
+                    Column(modifier = Modifier.padding(contentPadding)) {
+                        SearchField(
+                            query = uiState.searchQuery,
+                            onQueryChange = viewModel::onSearchQueryChanged,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp)
+                        )
+                        if (uiState.movies.isEmpty()) {
+                            NoSearchResultsContent(uiState.searchQuery, Modifier.weight(1f))
+                        } else {
+                            MovieList(uiState.movies, Modifier.weight(1f))
+                        }
+                    }
                 }
             }
 
@@ -66,6 +87,30 @@ fun DashboardScreen(
             )
         }
     }
+}
+
+@Composable
+private fun SearchField(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    OutlinedTextField(
+        value = query,
+        onValueChange = onQueryChange,
+        modifier = modifier,
+        placeholder = { Text(text = stringResource(R.string.search_hint)) },
+        singleLine = true,
+        leadingIcon = { Icon(imageVector = Icons.Default.Search, contentDescription = null) },
+        trailingIcon = {
+            if (query.isNotEmpty()) {
+                IconButton(onClick = { onQueryChange("") }) {
+                    Icon(imageVector = Icons.Default.Clear, contentDescription = null)
+                }
+            }
+        },
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search)
+    )
 }
 
 @Composable
@@ -120,5 +165,12 @@ private fun EmptyContent(modifier: Modifier = Modifier) {
             Text(text = "🎬", fontSize = 64.sp)
             Text(text = "No movies listed, add some now!")
         }
+    }
+}
+
+@Composable
+private fun NoSearchResultsContent(query: String, modifier: Modifier = Modifier) {
+    Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Text(text = stringResource(R.string.no_search_results, query))
     }
 }
