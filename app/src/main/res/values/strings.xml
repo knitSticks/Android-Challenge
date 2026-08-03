@@ -5,4 +5,5 @@
     <string name="title_notifications">Notifications</string>
     <string name="search_hint">Search by title</string>
     <string name="no_search_results">No movies match \"%1$s\"</string>
+    <string name="retry">Retry</string>
 </resources>

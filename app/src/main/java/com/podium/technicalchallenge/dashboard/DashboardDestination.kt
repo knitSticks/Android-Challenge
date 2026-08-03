@@ -11,8 +11,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.Button
 import androidx.compose.material.Card
 import androidx.compose.material.CircularProgressIndicator
+import androidx.compose.material.ExperimentalMaterialApi
 import androidx.compose.material.Icon
 import androidx.compose.material.IconButton
 import androidx.compose.material.MaterialTheme
@@ -23,6 +25,9 @@ import androidx.compose.material.TopAppBar
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.pullrefresh.PullRefreshIndicator
+import androidx.compose.material.pullrefresh.pullRefresh
+import androidx.compose.material.pullrefresh.rememberPullRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
@@ -45,6 +50,7 @@ fun DashboardDestination() {
     }
 }
 
+@OptIn(ExperimentalMaterialApi::class)
 @Composable
 fun DashboardScreen(
     modifier: Modifier = Modifier,
@@ -61,29 +67,46 @@ fun DashboardScreen(
         when (uiState) {
             is DashboardUiState.Loading -> LoadingContent(Modifier.padding(contentPadding))
             is DashboardUiState.Success -> {
-                if (!uiState.hasMovies) {
-                    EmptyContent(Modifier.padding(contentPadding))
-                } else {
-                    Column(modifier = Modifier.padding(contentPadding)) {
-                        SearchField(
-                            query = uiState.searchQuery,
-                            onQueryChange = viewModel::onSearchQueryChanged,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(16.dp)
-                        )
-                        if (uiState.movies.isEmpty()) {
-                            NoSearchResultsContent(uiState.searchQuery, Modifier.weight(1f))
-                        } else {
-                            MovieList(uiState.movies, Modifier.weight(1f))
+                val pullRefreshState = rememberPullRefreshState(
+                    refreshing = uiState.isRefreshing,
+                    onRefresh = viewModel::refresh
+                )
+                Box(
+                    modifier = Modifier
+                        .padding(contentPadding)
+                        .fillMaxSize()
+                        .pullRefresh(pullRefreshState)
+                ) {
+                    if (!uiState.hasMovies) {
+                        EmptyContent(Modifier.fillMaxSize())
+                    } else {
+                        Column(modifier = Modifier.fillMaxSize()) {
+                            SearchField(
+                                query = uiState.searchQuery,
+                                onQueryChange = viewModel::onSearchQueryChanged,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(16.dp)
+                            )
+                            if (uiState.movies.isEmpty()) {
+                                NoSearchResultsContent(uiState.searchQuery, Modifier.weight(1f))
+                            } else {
+                                MovieList(uiState.movies, Modifier.weight(1f))
+                            }
                         }
                     }
+                    PullRefreshIndicator(
+                        refreshing = uiState.isRefreshing,
+                        state = pullRefreshState,
+                        modifier = Modifier.align(Alignment.TopCenter)
+                    )
                 }
             }
 
             is DashboardUiState.Error -> ErrorContent(
-                uiState.message,
-                Modifier.padding(contentPadding)
+                message = uiState.message,
+                onRetry = viewModel::getMovies,
+                modifier = Modifier.padding(contentPadding)
             )
         }
     }
@@ -149,9 +172,17 @@ private fun LoadingContent(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun ErrorContent(message: String, modifier: Modifier = Modifier) {
+private fun ErrorContent(message: String, onRetry: () -> Unit, modifier: Modifier = Modifier) {
     Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Text(text = message)
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(text = message)
+            Button(onClick = onRetry) {
+                Text(text = stringResource(R.string.retry))
+            }
+        }
     }
 }
 
