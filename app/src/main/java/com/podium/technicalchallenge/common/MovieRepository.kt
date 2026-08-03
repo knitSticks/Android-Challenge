@@ -10,11 +10,13 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class MovieRepository @Inject constructor(private val gson: Gson,
-                                          private val graphQLService: GraphQLService) {
+class MovieRepository @Inject constructor(
+    private val gson: Gson,
+    private val graphQLService: GraphQLService
+) {
 
     suspend fun getMovies(): List<MovieEntity> {
-        return withContext(Dispatchers.IO){
+        return withContext(Dispatchers.IO) {
             val paramObject = JSONObject()
             paramObject.put("query", Queries.getMoviesQuery())
 

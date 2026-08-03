@@ -7,6 +7,8 @@ object Queries {
   movies {
     title
     releaseDate
+    genres
+    voteAverage
   }
 }
 """

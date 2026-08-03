@@ -1,32 +1,124 @@
 package com.podium.technicalchallenge.dashboard
 
 import androidx.annotation.Keep
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material.Surface
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.Card
+import androidx.compose.material.CircularProgressIndicator
+import androidx.compose.material.MaterialTheme
+import androidx.compose.material.Scaffold
 import androidx.compose.material.Text
+import androidx.compose.material.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import com.podium.technicalchallenge.R
 import com.podium.technicalchallenge.common.AppTheme
-
+import com.podium.technicalchallenge.common.MovieEntity
+import java.util.Locale
 
 @Keep
 @Composable
-fun DashboardDestination(){
-    val viewModel = hiltViewModel<DashboardViewModel>()
-
+fun DashboardDestination() {
     AppTheme {
         DashboardScreen()
     }
 }
 
 @Composable
-fun DashboardScreen(modifier: Modifier = Modifier) {
-    Surface(modifier = modifier.fillMaxSize()) {
-        Box(contentAlignment = Alignment.Center) {
-            Text("Podium Challenge")
+fun DashboardScreen(
+    modifier: Modifier = Modifier,
+    viewModel: DashboardViewModel = hiltViewModel()
+) {
+    val uiState = viewModel.uiState.collectAsState().value
+
+    Scaffold(
+        modifier = modifier,
+        topBar = {
+            TopAppBar(title = { Text(text = stringResource(R.string.title_dashboard)) })
+        }
+    ) { contentPadding ->
+        when (uiState) {
+            is DashboardUiState.Loading -> LoadingContent(Modifier.padding(contentPadding))
+            is DashboardUiState.Success -> {
+                if (uiState.movies.isEmpty()) {
+                    EmptyContent(Modifier.padding(contentPadding))
+                } else {
+                    MovieList(uiState.movies, Modifier.padding(contentPadding))
+                }
+            }
+
+            is DashboardUiState.Error -> ErrorContent(
+                uiState.message,
+                Modifier.padding(contentPadding)
+            )
+        }
+    }
+}
+
+@Composable
+private fun MovieList(movies: List<MovieEntity>, modifier: Modifier = Modifier) {
+    LazyColumn(
+        modifier = modifier.fillMaxSize(),
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        items(movies) { movie -> MovieCard(movie) }
+    }
+}
+
+@Composable
+private fun MovieCard(movie: MovieEntity, modifier: Modifier = Modifier) {
+    Card(modifier = modifier.fillMaxWidth(), elevation = 4.dp) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Text(text = movie.title, style = MaterialTheme.typography.h6)
+            Text(text = movie.genres.joinToString(", "), style = MaterialTheme.typography.body2)
+            Text(
+                text = String.format(Locale.US, "%.1f/10", movie.voteAverage),
+                style = MaterialTheme.typography.body2
+            )
+        }
+    }
+}
+
+@Composable
+private fun LoadingContent(modifier: Modifier = Modifier) {
+    Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        CircularProgressIndicator()
+    }
+}
+
+@Composable
+private fun ErrorContent(message: String, modifier: Modifier = Modifier) {
+    Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Text(text = message)
+    }
+}
+
+@Composable
+private fun EmptyContent(modifier: Modifier = Modifier) {
+    Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(text = "🎬", fontSize = 64.sp)
+            Text(text = "No movies listed, add some now!")
         }
     }
 }

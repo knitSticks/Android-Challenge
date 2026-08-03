@@ -10,5 +10,7 @@ data class Movies(
 
 data class MovieEntity(
     val title: String,
-    val releaseDate: String
+    val releaseDate: String,
+    val genres: List<String>,
+    val voteAverage: Double
 )
